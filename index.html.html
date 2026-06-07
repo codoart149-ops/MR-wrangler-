@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MR WRANGLER - Le Fripier</title>
+
+<style>
+
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+font-family:Arial,sans-serif
+}
+
+
+body{
+background:#eee;
+}
+
+
+header{
+position:fixed;
+top:0;
+width:100%;
+background:#050505;
+color:white;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px;
+z-index:1000;
+}
+
+
+.logo{
+font-size:32px;
+font-weight:bold;
+color:#d4a017;
+}
+
+
+.logo span{
+display:block;
+font-size:14px;
+color:white;
+}
+
+
+nav button{
+background:#d4a017;
+border:0;
+padding:10px;
+border-radius:8px;
+cursor:pointer;
+}
+
+
+
+.hero{
+
+height:100vh;
+background:
+linear-gradient(#0009,#0009),
+url("https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600");
+
+background-size:cover;
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+color:white;
+
+}
+
+
+.hero h1{
+font-size:90px;
+color:#d4a017;
+}
+
+
+.hero h2{
+font-size:45px;
+}
+
+
+.btn{
+
+background:#d4a017;
+border:0;
+padding:15px 30px;
+margin:20px;
+cursor:pointer;
+border-radius:10px;
+font-weight:bold;
+
+}
+
+
+
+section{
+
+padding:80px 20px;
+
+}
+
+
+.products{
+
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+
+}
+
+
+
+.card{
+
+background:white;
+border-radius:15px;
+overflow:hidden;
+box-shadow:0 5px 15px #999;
+
+}
+
+
+.card img{
+
+width:100%;
+height:250px;
+object-fit:cover;
+
+}
+
+
+.card div{
+
+padding:15px;
+text-align:center;
+
+}
+
+
+
+.price{
+
+color:#d4a017;
+font-size:25px;
+font-weight:bold;
+
+}
+
+
+
+.cart{
+
+background:white;
+padding:20px;
+margin-top:40px;
+border-radius:15px;
+
+}
+
+
+
+
+#admin{
+
+display:none;
+background:#111;
+color:white;
+
+}
+
+
+
+input,select{
+
+width:100%;
+padding:12px;
+margin:8px;
+
+}
+
+
+footer{
+
+background:black;
+color:white;
+padding:40px;
+text-align:center;
+
+}
+
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<header>
+
+
+<div class="logo">
+
+MR WRANGLER
+
+<span>LE FRIPIER</span>
+
+</div>
+
+
+<nav>
+
+<button onclick="ouvrirAdmin()">
+Espace vendeur
+</button>
+
+</nav>
+
+
+</header>
+
+
+
+<div class="hero">
+
+
+<div>
+
+<h1>
+MR WRANGLER
+</h1>
+
+<h2>
+LE FRIPIER
+</h2>
+
+
+<p>
+Vêtements & accessoires tendance
+</p>
+
+
+<button class="btn"
+onclick="scrollTo(0,700)">
+ACHETER
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
+
+<section>
+
+
+<h1>
+Boutique
+</h1>
+
+
+<div id="products" class="products"></div>
+
+
+
+<div class="cart">
+
+<h2>
+Panier
+</h2>
+
+
+<div id="panier"></div>
+
+
+<h2>
+
+Total :
+<span id="total">
+0
+</span>
+
+FCFA
+
+</h2>
+
+
+<button class="btn"
+onclick="commande()">
+
+Commander WhatsApp
+
+</button>
+
+
+</div>
+
+
+
+</section>
+
+
+
+
+
+<section id="admin">
+
+
+<h1>
+ESPACE VENDEUR
+</h1>
+
+
+<input id="pass"
+placeholder="Mot de passe">
+
+
+<button class="btn"
+onclick="login()">
+
+Connexion
+
+</button>
+
+
+<div id="panel"
+style="display:none">
+
+
+<input id="nom"
+placeholder="Nom produit">
+
+
+<input id="prix"
+placeholder="Prix FCFA">
+
+
+<select id="cat">
+
+<option>
+Vêtement
+</option>
+
+<option>
+Chaussure
+</option>
+
+<option>
+Accessoire
+</option>
+
+</select>
+
+
+<input type="file"
+id="photo"
+accept="image/*"
+onchange="imagePreview()">
+
+
+
+<img id="preview"
+width="150">
+
+
+
+<button class="btn"
+onclick="ajouter()">
+
+Ajouter produit
+
+</button>
+
+
+<div id="gestion"></div>
+
+
+</div>
+
+
+</section>
+
+
+
+
+
+<footer>
+
+<h2>
+MR WRANGLER LE FRIPIER
+</h2>
+
+
+<p>
+📍 En face du CEG Adjidogomé
+</p>
+
+<p>
+📞 96002740 / 91691163
+</p>
+
+
+</footer>
+
+
+
+
+
+
+<script>
+
+
+let produits=
+JSON.parse(localStorage.mrwrangler)||[];
+
+
+let panier=[];
+
+let image="";
+
+
+
+function afficher(){
+
+
+let zone=document.getElementById("products");
+
+
+zone.innerHTML="";
+
+
+produits.forEach((p,i)=>{
+
+
+zone.innerHTML+=`
+
+<div class="card">
+
+<img src="${p.img}">
+
+
+<div>
+
+<h3>${p.nom}</h3>
+
+
+<div class="price">
+${p.prix} FCFA
+</div>
+
+
+<button class="btn"
+onclick="add(${i})">
+
+Ajouter
+
+</button>
+
+</div>
+
+</div>
+
+
+`;
+
+});
+
+
+}
+
+
+
+function add(i){
+
+panier.push(produits[i]);
+
+afficherPanier();
+
+}
+
+
+
+function afficherPanier(){
+
+
+let p=document.getElementById("panier");
+
+let total=0;
+
+p.innerHTML="";
+
+
+panier.forEach(x=>{
+
+total+=Number(x.prix);
+
+p.innerHTML+=`
+<p>${x.nom} - ${x.prix} FCFA</p>
+`;
+
+});
+
+
+document.getElementById("total").innerHTML=total;
+
+
+}
+
+
+
+function commande(){
+
+
+let msg="Bonjour MR WRANGLER%0A";
+
+
+panier.forEach(p=>{
+
+msg+=p.nom+" "+p.prix+" FCFA%0A";
+
+});
+
+
+window.open(
+"https://wa.me/22896002740?text="+msg
+);
+
+
+}
+
+
+
+function ouvrirAdmin(){
+
+document.getElementById("admin").style.display="block";
+
+scrollTo(0,800);
+
+}
+
+
+
+function login(){
+
+
+if(pass.value=="wrangler"){
+
+
+panel.style.display="block";
+
+}
+
+else{
+
+alert("Mot de passe incorrect");
+
+}
+
+
+}
+
+
+
+function imagePreview(){
+
+
+let f=photo.files[0];
+
+
+let r=new FileReader();
+
+
+r.onload=function(e){
+
+image=e.target.result;
+
+preview.src=image;
+
+}
+
+
+r.readAsDataURL(f);
+
+
+}
+
+
+
+function ajouter(){
+
+
+let p={
+
+nom:nom.value,
+
+prix:prix.value,
+
+cat:cat.value,
+
+img:image
+
+};
+
+
+produits.push(p);
+
+
+localStorage.mrwrangler=
+JSON.stringify(produits);
+
+
+alert("Produit ajouté");
+
+
+afficher();
+
+
+}
+
+
+afficher();
+
+
+</script>
+
+
+</body>
+</html>
